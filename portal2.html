@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal 2 • Nossa Sessão de Cinema</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Lora & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #1e1b38 0%, #100e21 60%, #090812 100%);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-serif-title { font-family: 'Playfair Display', serif; }
+    .font-serif-body { font-family: 'Lora', serif; }
+
+    /* Luz ambiente da TV refletindo no quarto */
+    #tv-ambient-glow {
+      position: fixed;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      max-width: 680px;
+      height: 360px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.22) 0%, rgba(30, 58, 138, 0.05) 55%, transparent 75%);
+      pointer-events: none;
+      transition: background 0.8s ease;
+      z-index: 0;
+    }
+
+    /* Pisca-pisca (Fairy Lights) na parede */
+    @keyframes twinkleLight {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .fairy-bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #fef08a;
+      box-shadow: 0 0 10px 3px rgba(253, 224, 71, 0.65);
+      animation: twinkleLight 2.8s ease-in-out infinite;
+    }
+
+    /* Chuva na janela */
+    @keyframes rainFall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0; }
+      20% { opacity: 0.65; }
+      100% { transform: translateY(130px) translateX(-14px); opacity: 0; }
+    }
+
+    .rain-drop {
+      position: absolute;
+      width: 1.5px;
+      height: 16px;
+      background: linear-gradient(180deg, transparent, rgba(186, 230, 253, 0.75));
+      animation: rainFall 1.1s linear infinite;
+    }
+
+    /* Moldura da TV */
+    .tv-bezel {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border: 4px solid #334155;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 2px #020617;
+    }
+
+    .tv-screen {
+      position: relative;
+      overflow: hidden;
+      background: #090d16;
+      transition: all 0.5s ease;
+    }
+
+    /* Scanlines sutis de cinema */
+    .tv-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Animação de Cafuné */
+    @keyframes cafuneStroke {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      35% { transform: translate(8px, 3px) rotate(8deg); }
+      70% { transform: translate(-4px, 1px) rotate(-4deg); }
+    }
+
+    .doing-cafune #hand-stroke {
+      animation: cafuneStroke 1.1s ease-in-out infinite;
+    }
+
+    /* Animação de Abraçar Mais Forte (Resident Evil) */
+    #couple-group {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hugging-tight #partner-character {
+      transform: translateX(-12px) rotate(-4deg);
+    }
+
+    .hugging-tight #gui-character {
+      transform: translateX(8px) rotate(3deg);
+    }
+
+    #partner-character, #gui-character {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Corações flutuantes */
+    @keyframes floatHeartUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-75px) scale(1.25); }
+    }
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: floatHeartUp 1.3s ease-out forwards;
+    }
+
+    /* Pulso vermelho de Resident Evil */
+    @keyframes umbrellaPulse {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    .umbrella-spin {
+      animation: umbrellaPulse 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between">
+
+  <!-- Brilho da TV iluminando o quarto -->
+  <div id="tv-ambient-glow"></div>
+
+  <!-- Barra Superior -->
+  <header class="relative z-20 max-w-3xl w-full mx-auto px-4 pt-4 flex items-center justify-between gap-2">
+    <a href="index.html"
+       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-100 backdrop-blur-md transition">
+      <span>←</span>
+      <span>Voltar para a Casa</span>
+    </a>
+
+    <div class="flex items-center gap-2">
+      <span class="hidden sm:inline-block px-3 py-1.5 rounded-full bg-indigo-950/70 border border-indigo-400/30 text-indigo-200 text-xs uppercase tracking-widest">
+        Dia 13 • Portal 02
+      </span>
+
+      <button id="rain-sound-btn" type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-sky-400/35 text-xs sm:text-sm font-medium text-sky-200 backdrop-blur-md transition cursor-pointer">
+        <span id="rain-icon">🌧️</span>
+        <span id="rain-label">Chuvinha Suave</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Título do Portal -->
+  <section class="relative z-10 text-center px-4 mt-3 mb-3">
+    <span class="sm:hidden inline-block px-2.5 py-0.5 rounded-full bg-indigo-950/80 border border-indigo-400/30 text-indigo-200 text-[10px] uppercase tracking-widest mb-1">
+      Dia 13 • Portal 02
+    </span>
+    <h1 class="font-serif-title text-2xl sm:text-4xl font-bold text-white tracking-tight">
+      Nossa Sessão de Cinema
+    </h1>
+    <p class="font-serif-body italic text-slate-300 text-xs sm:text-sm mt-1">
+      Debaixo das cobertas, chuvinha lá fora e os nossos filmes favoritos
+    </p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CENÁRIO DO QUARTO ACONCHEGANTE                                        -->
+  <!-- ===================================================================== -->
+  <main class="relative z-10 max-w-2xl w-full mx-auto px-3 sm:px-6 flex-grow flex flex-col justify-between">
+
+    <!-- Parede Superior: Janela com Chuva + Pisca-Pisca + TV -->
+    <div class="relative pt-2">
+      <!-- Fio de Pisca-Pisca no topo -->
+      <div class="w-full flex items-center justify-between px-4 mb-3 opacity-90">
+        <div class="fairy-bulb" style="animation-delay: 0s;"></div>
+        <div class="h-px flex-grow bg-amber-200/20 mx-1"></div>
+        <div class="fairy-bulb" style="animation-delay: 0.5s;"></div>
+        <div class="h-px flex-grow bg-amber-200/20 mx-1"></div>
+        <div class="fairy-bulb" style="animation-delay: 1.1s;"></div>
+        <div class="h-px flex-grow bg-amber-200/20 mx-1"></div>
+        <div class="fairy-bulb" style="animation-delay: 1.7s;"></div>
+        <div class="h-px flex-grow bg-amber-200/20 mx-1"></div>
+        <div class="fairy-bulb" style="animation-delay: 2.2s;"></div>
+        <div class="h-px flex-grow bg-amber-200/20 mx-1"></div>
+        <div class="fairy-bulb" style="animation-delay: 0.8s;"></div>
+      </div>
+
+      <!-- Grade: Janela Chuvosa à Esquerda + TV Principal -->
+      <div class="grid grid-cols-12 gap-3 items-center">
+
+        <!-- Janela do Quarto com Chuva Lá Fora (3 colunas) -->
+        <div class="col-span-3 flex flex-col items-center">
+          <div class="w-full h-36 sm:h-44 rounded-t-md bg-gradient-to-b from-[#0b172a] to-[#172a46] border-2 border-slate-600/80 relative overflow-hidden shadow-inner">
+            <!-- Lua discreta -->
+            <div class="w-4 h-4 rounded-full bg-amber-100/70 blur-[0.5px] absolute top-3 right-3"></div>
+            <!-- Gotas de chuva -->
+            <div class="rain-drop" style="left: 18%; animation-delay: 0.1s;"></div>
+            <div class="rain-drop" style="left: 42%; animation-delay: 0.5s;"></div>
+            <div class="rain-drop" style="left: 68%; animation-delay: 0.25s;"></div>
+            <div class="rain-drop" style="left: 84%; animation-delay: 0.75s;"></div>
+            <div class="rain-drop" style="left: 30%; animation-delay: 0.9s;"></div>
+            <!-- Grade da janela -->
+            <div class="absolute inset-x-0 top-1/2 h-1 bg-slate-600/80"></div>
+            <div class="absolute inset-y-0 left-1/2 w-1 bg-slate-600/80"></div>
+          </div>
+          <div class="w-[110%] h-2 bg-slate-500 rounded-xs"></div>
+          <span class="text-[9px] text-slate-400 mt-1 text-center">Chuvinha lá fora</span>
+        </div>
+
+        <!-- Televisão / Tela de Cinema (9 colunas) -->
+        <div class="col-span-9 flex flex-col items-center">
+          <div class="tv-bezel w-full rounded-xl p-1.5 sm:p-2">
+            <div id="tv-screen" class="tv-screen w-full h-44 sm:h-52 rounded-lg flex flex-col items-center justify-center text-center relative">
+              <!-- Conteúdo dinâmico do canal atual inserido via JS -->
+            </div>
+          </div>
+          <!-- Base da TV -->
+          <div class="w-20 h-2 bg-slate-700 rounded-b-md"></div>
+          <div class="w-32 h-1.5 bg-slate-800 rounded-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controle Remoto Retrô + Botões de Interação -->
+    <div class="my-3 bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3 backdrop-blur-md shadow-xl">
+      <div class="flex items-center justify-between mb-2 px-1">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+          📺 Controle Remoto • Escolha o Filme
+        </span>
+        <span id="channel-indicator" class="text-[11px] font-mono text-amber-300">
+          CH 01
+        </span>
+      </div>
+
+      <!-- 4 Botões de Canais -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+        <button type="button" data-channel="0"
+          class="channel-btn px-2.5 py-2 rounded-xl text-xs font-medium border transition cursor-pointer flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-400 text-white">
+          <span>🌧️</span>
+          <span class="truncate">Diário de uma Paixão</span>
+        </button>
+
+        <button type="button" data-channel="1"
+          class="channel-btn px-2.5 py-2 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🚀</span>
+          <span class="truncate">Toy Story 5</span>
+        </button>
+
+        <button type="button" data-channel="2"
+          class="channel-btn px-2.5 py-2 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>☣️</span>
+          <span class="truncate">Resident Evil</span>
+        </button>
+
+        <button type="button" data-channel="3"
+          class="channel-btn px-2.5 py-2 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🎟️</span>
+          <span class="truncate">Vale-Sessão</span>
+        </button>
+      </div>
+
+      <!-- Ações Fofas na Cama -->
+      <div class="mt-2.5 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-center gap-2">
+        <button id="btn-cafune" type="button"
+          class="px-3.5 py-1.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-100 text-xs font-medium transition cursor-pointer flex items-center gap-1.5">
+          <span>🤍</span>
+          <span>Fazer Cafuné</span>
+        </button>
+
+        <button id="btn-hug" type="button"
+          class="px-3.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-100 text-xs font-medium transition cursor-pointer flex items-center gap-1.5">
+          <span>🛡️</span>
+          <span>Abraçar Mais Forte</span>
+        </button>
+
+        <button id="btn-popcorn" type="button"
+          class="px-3.5 py-1.5 rounded-full bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-300/40 text-yellow-100 text-xs font-medium transition cursor-pointer flex items-center gap-1.5">
+          <span>🍿</span>
+          <span>Pegar Pipoca</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- A CAMA: VOCÊS DOIS DEITADOS JUNTOS DEBAIXO DO EDREDOM                  -->
+    <!-- ===================================================================== -->
+    <div id="bed-scene" class="relative w-full pt-2 pb-4 flex flex-col items-center">
+
+      <!-- Balão de Fala Fofo Acima da Cama -->
+      <div id="couple-speech"
+        class="mb-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-amber-100 font-serif-body italic text-xs sm:text-sm text-center backdrop-blur-sm transition-all">
+        “Meu lugar favorito no mundo é aqui deitadinho com você, amor...”
+      </div>
+
+      <!-- Ilustração em SVG do Casal Deitado na Cama + Mesinha com Pipoca -->
+      <div class="w-full max-w-md relative flex items-end justify-center">
+        <svg viewBox="0 0 420 185" class="w-full h-auto drop-shadow-[0_12px_25px_rgba(0,0,0,0.65)]">
+          <!-- Cabeceira da Cama -->
+          <rect x="45" y="25" width="330" height="115" rx="14" fill="#3b2820" stroke="#5c4033" stroke-width="3" />
+          <rect x="55" y="35" width="310" height="95" rx="9" fill="#4a3329" />
+
+          <!-- Travesseiros Fofinhos -->
+          <rect x="75" y="62" width="125" height="48" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+          <rect x="220" y="62" width="125" height="48" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+
+          <!-- Grupo do Casal -->
+          <g id="couple-group">
+            <!-- Guilherme (Esquerda) -->
+            <g id="gui-character">
+              <!-- Cabeça e Cabelo -->
+              <circle cx="145" cy="84" r="21" fill="#f1c29b" />
+              <path d="M124 80 C124 62, 166 62, 166 80 C162 72, 128 72, 124 80 Z" fill="#1e1b18" />
+              <!-- Olhos felizes olhando pra TV / pra ela -->
+              <path d="M137 83 Q140 80 143 83" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M150 83 Q153 80 156 83" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round" />
+              <!-- Sorriso -->
+              <path d="M142 91 Q147 95 152 91" stroke="#9a3412" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            </g>
+
+            <!-- Amor (Direita, encostadinha nele) -->
+            <g id="partner-character">
+              <!-- Cabelo longo -->
+              <path d="M242 74 C240 58, 292 58, 290 78 L294 112 L238 112 Z" fill="#291d18" />
+              <!-- Rosto -->
+              <circle cx="266" cy="85" r="20" fill="#f5cbb0" />
+              <!-- Franja / Cabelo topo -->
+              <path d="M246 80 C248 63, 284 63, 286 80 C278 72, 255 72, 246 80 Z" fill="#291d18" />
+              <!-- Bochechas rosadas -->
+              <circle cx="255" cy="89" r="3" fill="#fda4af" opacity="0.65" />
+              <circle cx="277" cy="89" r="3" fill="#fda4af" opacity="0.65" />
+              <!-- Olhos -->
+              <path d="M257 84 Q260 81 263 84" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M269 84 Q272 81 275 84" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round" />
+              <!-- Sorriso -->
+              <path d="M262 92 Q266 96 270 92" stroke="#9a3412" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            </g>
+
+            <!-- Braço / Mão do Cafuné -->
+            <g id="hand-stroke" opacity="0.95">
+              <path d="M168 102 Q212 96 248 76" stroke="#f1c29b" stroke-width="7" stroke-linecap="round" fill="none" />
+              <circle cx="250" cy="75" r="5.5" fill="#f1c29b" />
+            </g>
+          </g>
+
+          <!-- Edredom Quentinho Azul-Noite e Dourado cobrindo os dois -->
+          <path d="M40 104 Q210 92 380 104 L388 175 L32 175 Z" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="2" />
+          <!-- Dobra do lençol branco -->
+          <path d="M40 104 Q210 92 380 104 L382 117 Q210 105 38 117 Z" fill="#f1f5f9" />
+          <!-- Estrelinhas bordadas no edredom -->
+          <text x="115" y="148" fill="#fde047" font-size="13" opacity="0.7">✦</text>
+          <text x="205" y="138" fill="#fde047" font-size="15" opacity="0.85">♥</text>
+          <text x="295" y="150" fill="#fde047" font-size="13" opacity="0.7">✦</text>
+
+          <!-- Mesinha de Cabeceira à Direita com Balde de Pipoca -->
+          <rect x="362" y="128" width="52" height="52" rx="4" fill="#291d18" stroke="#4a3329" stroke-width="2" />
+          <!-- Balde de Pipoca -->
+          <polygon points="376,128 400,128 396,108 380,108" fill="#ef4444" />
+          <line x1="384" y1="128" x2="385" y2="108" stroke="#ffffff" stroke-width="2.5" />
+          <line x1="392" y1="128" x2="391" y2="108" stroke="#ffffff" stroke-width="2.5" />
+          <!-- Pipocas no topo -->
+          <circle cx="382" cy="106" r="4.5" fill="#fef08a" />
+          <circle cx="388" cy="104" r="5" fill="#fef9c3" />
+          <circle cx="394" cy="106" r="4.5" fill="#fde047" />
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * PORTAL 2: NOSSA SESSÃO DE CINEMA (DIÁRIO DE UMA PAIXÃO, TOY STORY 5, RESIDENT EVIL)
+     * =========================================================================
+     */
+
+    const CHANNELS = [
+      {
+        code: "CH 01",
+        title: "Diário de uma Paixão",
+        glow: "radial-gradient(circle, rgba(96, 165, 250, 0.28) 0%, rgba(30, 58, 138, 0.08) 55%, transparent 75%)",
+        speech: "“Igual ao Noah e a Allie: eu escolheria você em todas as vidas, amor.”",
+        html: `
+          <div class="w-full h-full bg-gradient-to-b from-[#1e3a5f] via-[#2b5876] to-[#0f172a] flex flex-col items-center justify-center px-3 py-2.5 relative">
+            <div class="text-xl sm:text-2xl mb-1 leading-none">🌧️🚣🤍</div>
+            <span class="px-2 py-0.5 rounded bg-sky-400/20 border border-sky-300/40 text-sky-100 text-[9px] sm:text-[10px] uppercase tracking-widest mb-1">
+              Romântico • Chuva e Barco
+            </span>
+            <h2 class="font-serif-title text-base sm:text-xl font-bold text-white leading-tight">Diário de uma Paixão</h2>
+            <p class="font-serif-body italic text-sky-100/95 text-[11px] sm:text-xs leading-snug mt-1 max-w-[260px] sm:max-w-xs">
+              A história que nos lembra que o amor verdadeiro sempre encontra o caminho de volta.
+            </p>
+          </div>
+        `
+      },
+      {
+        code: "CH 02",
+        title: "Toy Story 5",
+        glow: "radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(59, 130, 246, 0.1) 55%, transparent 75%)",
+        speech: "“Amigo estou aqui... e ao infinito e além com você, amor!”",
+        html: `
+          <div class="w-full h-full bg-gradient-to-b from-[#1d4ed8] via-[#2563eb] to-[#1e1b4b] flex flex-col items-center justify-center px-3 py-2.5 relative">
+            <div class="text-lg sm:text-2xl mb-1 leading-none">🤠🚀🧸✨</div>
+            <span class="px-2 py-0.5 rounded bg-amber-300/25 border border-amber-200/50 text-amber-100 text-[9px] sm:text-[10px] uppercase tracking-wider mb-1 leading-tight">
+              Estreia Especial • Disney Pixar
+            </span>
+            <h2 class="font-serif-title text-base sm:text-xl font-bold text-amber-200 drop-shadow leading-tight">Toy Story 5</h2>
+            <p class="font-serif-body italic text-white/95 text-[11px] sm:text-xs leading-snug mt-1 max-w-[260px] sm:max-w-xs">
+              Nossa aventura favorita continua sendo crescer juntos — ao infinito e além, amor!
+            </p>
+          </div>
+        `
+      },
+      {
+        code: "CH 03",
+        title: "Resident Evil",
+        glow: "radial-gradient(circle, rgba(239, 68, 68, 0.32) 0%, rgba(127, 29, 29, 0.12) 55%, transparent 75%)",
+        speech: "“Se der susto no Resident Evil, eu já tô aqui pra te abraçar, amor!”",
+        html: `
+          <div class="w-full h-full bg-gradient-to-b from-[#2b0909] via-[#450a0a] to-[#09090b] flex flex-col items-center justify-center px-3 py-2.5 relative">
+            <div class="umbrella-spin w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-red-500 flex items-center justify-center mb-1 bg-red-950/60 shadow-[0_0_15px_rgba(239,68,68,0.65)]">
+              <span class="text-sm sm:text-base leading-none">☣️</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-red-600/30 border border-red-400/50 text-red-200 text-[9px] sm:text-[10px] uppercase tracking-wider mb-1 leading-tight">
+              Filme que Você Ama • Raccoon City
+            </span>
+            <h2 class="font-serif-title text-base sm:text-xl font-bold text-red-100 tracking-wide leading-tight">RESIDENT EVIL</h2>
+            <p class="font-serif-body italic text-red-200/95 text-[11px] sm:text-xs leading-snug mt-1 max-w-[260px] sm:max-w-xs">
+              Pode vir zumbi, Nemesis ou Umbrella Corp: eu protejo você debaixo do edredom, amor!
+            </p>
+          </div>
+        `
+      },
+      {
+        code: "CH 04",
+        title: "Vale-Sessão Real",
+        glow: "radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(180, 83, 9, 0.12) 55%, transparent 75%)",
+        speech: "“Ingresso VIP validado, amor! Você escolhe o filme e eu levo os doces.”",
+        html: `
+          <div class="w-full h-full bg-gradient-to-br from-[#fef3c7] via-[#fde68a] to-[#f59e0b] text-slate-900 flex flex-col items-center justify-center p-2 sm:p-2.5 relative">
+            <div class="border-2 border-dashed border-amber-900/50 rounded-lg px-2.5 py-1.5 sm:px-4 sm:py-2 w-full h-full flex flex-col items-center justify-center">
+              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-900 leading-tight">
+                🎟️ Ingresso VIP • Válido Agora
+              </span>
+              <h2 class="font-serif-title text-base sm:text-xl font-bold text-slate-900 leading-tight mt-0.5">
+                Maratona de Filmes
+              </h2>
+              <p class="font-serif-body text-[10.5px] sm:text-xs text-slate-800 leading-snug mt-1 max-w-[250px] sm:max-w-xs">
+                Vale uma noite inteira de filmes escolhidos por você (de Toy Story a Resident Evil) com pipoca e brigadeiro!
+              </p>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const tvScreen = document.getElementById('tv-screen');
+    const tvGlow = document.getElementById('tv-ambient-glow');
+    const channelIndicator = document.getElementById('channel-indicator');
+    const coupleSpeech = document.getElementById('couple-speech');
+    const channelBtns = document.querySelectorAll('.channel-btn');
+    const bedScene = document.getElementById('bed-scene');
+
+    let currentChannel = 0;
+
+    function setChannel(index) {
+      currentChannel = index;
+      const ch = CHANNELS[index];
+
+      tvScreen.innerHTML = ch.html;
+      tvGlow.style.background = ch.glow;
+      channelIndicator.textContent = ch.code;
+      coupleSpeech.textContent = ch.speech;
+
+      channelBtns.forEach((btn, i) => {
+        if (i === index) {
+          btn.className = 'channel-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-center gap-1.5 bg-amber-400/20 border-amber-300 text-amber-100 shadow-sm';
+        } else {
+          btn.className = 'channel-btn px-2.5 py-2 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+      });
+
+      // Se colocar no Resident Evil, automaticamente aproxima os dois na cama
+      if (index === 2) {
+        bedScene.classList.add('hugging-tight');
+      } else {
+        bedScene.classList.remove('hugging-tight');
+      }
+    }
+
+    channelBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-channel'));
+        setChannel(idx);
+        spawnHeartsBurst(window.innerWidth * 0.5, window.innerHeight * 0.35, 5);
+      });
+    });
+
+    // =========================================================================
+    // INTERAÇÕES NA CAMA (CAFUNÉ, ABRAÇO, PIPOCA)
+    // =========================================================================
+    function spawnHeartsBurst(x, y, count = 7) {
+      const icons = ['♥', '🤍', '✨', '💕'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart text-base sm:text-lg';
+        el.textContent = icons[i % icons.length];
+        el.style.left = (x + (Math.random() - 0.5) * 90) + 'px';
+        el.style.top = (y + (Math.random() - 0.5) * 30) + 'px';
+        el.style.color = i % 2 === 0 ? '#fda4af' : '#fde68a';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1350);
+      }
+    }
+
+    let cafuneTimeout = null;
+    document.getElementById('btn-cafune').addEventListener('click', (e) => {
+      bedScene.classList.add('doing-cafune');
+      coupleSpeech.textContent = "“Cafuné liberado por tempo indeterminado, amor... ♥”";
+      const rect = e.currentTarget.getBoundingClientRect();
+      spawnHeartsBurst(rect.left + rect.width / 2, rect.top, 8);
+
+      if (cafuneTimeout) clearTimeout(cafuneTimeout);
+      cafuneTimeout = setTimeout(() => {
+        bedScene.classList.remove('doing-cafune');
+      }, 4500);
+    });
+
+    document.getElementById('btn-hug').addEventListener('click', (e) => {
+      bedScene.classList.toggle('hugging-tight');
+      const isHugging = bedScene.classList.contains('hugging-tight');
+      coupleSpeech.textContent = isHugging
+        ? "“Bem coladinhos debaixo do edredom, amor... assim é bem melhor!”"
+        : "“Sempre por perto cuidando de você, amor ♥”";
+      const rect = e.currentTarget.getBoundingClientRect();
+      spawnHeartsBurst(rect.left + rect.width / 2, rect.top, 8);
+    });
+
+    const popcornPhrases = [
+      "“Dividindo a pipoca (e deixando as melhores pra você, amor) 🍿”",
+      "“Pipoca quentinha + filme bom + você = noite perfeita!”",
+      "“Já garanti o brigadeiro pro intervalo do filme, amor 🍫”"
+    ];
+    let popcornIdx = 0;
+
+    document.getElementById('btn-popcorn').addEventListener('click', (e) => {
+      coupleSpeech.textContent = popcornPhrases[popcornIdx % popcornPhrases.length];
+      popcornIdx++;
+      const rect = e.currentTarget.getBoundingClientRect();
+      spawnHeartsBurst(rect.left + rect.width / 2, rect.top, 6);
+    });
+
+    // =========================================================================
+    // GERADOR DE SOM DE CHUVA SUAVE (WEB AUDIO API)
+    // =========================================================================
+    let rainCtx = null;
+    let rainNode = null;
+    let isRainPlaying = false;
+
+    const rainBtn = document.getElementById('rain-sound-btn');
+    const rainIcon = document.getElementById('rain-icon');
+    const rainLabel = document.getElementById('rain-label');
+
+    function toggleRainSound() {
+      if (isRainPlaying) {
+        isRainPlaying = false;
+        if (rainNode) {
+          try { rainNode.disconnect(); } catch (e) {}
+        }
+        rainIcon.textContent = '🌧️';
+        rainLabel.textContent = 'Chuvinha Suave';
+        rainBtn.classList.remove('border-sky-300', 'bg-sky-950/80');
+        return;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!rainCtx) rainCtx = new AudioContextClass();
+      if (rainCtx.state === 'suspended') rainCtx.resume();
+
+      const bufferSize = 2 * rainCtx.sampleRate;
+      const noiseBuffer = rainCtx.createBuffer(1, bufferSize, rainCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = output[i];
+        output[i] *= 1.8;
+      }
+
+      const whiteNoise = rainCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const filter = rainCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 650;
+
+      const gainNode = rainCtx.createGain();
+      gainNode.gain.value = 0.14;
+
+      whiteNoise.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(rainCtx.destination);
+      whiteNoise.start(0);
+
+      rainNode = gainNode;
+      isRainPlaying = true;
+      rainIcon.textContent = '🔊';
+      rainLabel.textContent = 'Chuva Ativa';
+      rainBtn.classList.add('border-sky-300', 'bg-sky-950/80');
+    }
+
+    rainBtn.addEventListener('click', toggleRainSound);
+
+    // Inicializa no Canal 01
+    setChannel(0);
+  </script>
+</body>
+</html>

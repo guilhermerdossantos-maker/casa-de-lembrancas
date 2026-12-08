@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nossa Casa de Lembranças ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #090e21;
+      --sky-mid: #162142;
+      --sky-bot: #24335e;
+      /* Casa branca clássica inspirada em Diário de uma Paixão */
+      --wall-white: #ffffff;
+      --wall-cream: #f4f7fb;
+      --wall-border: #1d3557;
+      --roof-navy: #1d3557;
+      --roof-dark: #0f1e36;
+      /* Janelas azuis clássicas */
+      --shutter-blue: #2b5b9e;
+      --shutter-blue-mid: #3a73c2;
+      --shutter-blue-dark: #16335c;
+      --gold: #f6c465;
+      --portal-glow: #7be0ff;
+      --rose: #d94e67;
+      --text-dark: #1a273b;
+      --text-muted: #4b607f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px 64px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Estrelas e Lua */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--dur, 3s) infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .moon {
+      position: fixed;
+      top: 28px;
+      right: 7%;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffbe6, #f7d98c);
+      box-shadow: 0 0 32px rgba(247, 217, 140, 0.55);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 680px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      color: var(--gold);
+      text-shadow: 0 2px 18px rgba(246, 196, 101, 0.4);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.96rem;
+      color: #e4e9fa;
+      line-height: 1.5;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #d6def5;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .dot-gold { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .dot-blue { width: 9px; height: 9px; border-radius: 50%; background: var(--portal-glow); box-shadow: 0 0 8px var(--portal-glow); }
+    .dot-lock { width: 9px; height: 9px; border-radius: 50%; background: #9db2ce; }
+
+    /* ESTRUTURA DA CASA BRANCA COM JANELAS AZUIS */
+    .house-scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    /* Chaminé */
+    .chimney-wrap {
+      width: 72%;
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 14%;
+      margin-bottom: -48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chimney {
+      width: 52px;
+      height: 78px;
+      background: linear-gradient(90deg, #dce5f2, #ffffff);
+      border: 3px solid var(--roof-dark);
+      border-radius: 4px 4px 0 0;
+      position: relative;
+    }
+    .chimney::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: -7px;
+      right: -7px;
+      height: 11px;
+      background: var(--roof-navy);
+      border-radius: 3px;
+    }
+
+    .smoke-heart {
+      position: absolute;
+      top: -20px;
+      left: 16px;
+      font-size: 15px;
+      opacity: 0;
+      animation: floatHeart 4.5s infinite ease-out;
+    }
+    .smoke-heart:nth-child(2) { animation-delay: 1.5s; left: 24px; }
+    .smoke-heart:nth-child(3) { animation-delay: 3s; left: 10px; }
+
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      25% { opacity: 0.9; }
+      100% { transform: translateY(-60px) translateX(14px) scale(1.25); opacity: 0; }
+    }
+
+    /* TELHADO TRIANGULAR AZUL-MARINHO COM SÓTÃO BRANCO */
+    .roof-triangle-box {
+      width: 100%;
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .roof-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5));
+    }
+
+    .attic-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 18px;
+      pointer-events: none;
+    }
+
+    .attic-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.95rem, 2.3vw, 1.25rem);
+      font-weight: 700;
+      color: var(--roof-navy);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 2px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--shutter-blue);
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(15, 30, 54, 0.15);
+    }
+
+    .attic-windows {
+      display: flex;
+      justify-content: center;
+      gap: clamp(16px, 3.2vw, 34px);
+      pointer-events: auto;
+    }
+
+    /* CORPO BRANCO DA CASA */
+    .house-walls {
+      width: 88%;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(29, 53, 87, 0.045) 0px,
+          rgba(29, 53, 87, 0.045) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        linear-gradient(180deg, var(--wall-white) 0%, var(--wall-cream) 100%);
+      border-left: 7px solid var(--roof-navy);
+      border-right: 7px solid var(--roof-navy);
+      border-bottom: 10px solid var(--roof-navy);
+      border-radius: 0 0 12px 12px;
+      padding: 20px 22px 28px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+      position: relative;
+      z-index: 2;
+      margin-top: -4px;
+    }
+
+    .floor-beam {
+      height: 11px;
+      background: linear-gradient(180deg, #3a6ea5, var(--roof-navy));
+      border-radius: 4px;
+      margin: 22px -10px 18px;
+      box-shadow: 0 4px 10px rgba(15, 30, 54, 0.22);
+    }
+
+    .floor-caption {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .floor-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(12px, 2.2vw, 20px);
+      justify-items: center;
+      align-items: end;
+    }
+
+    /* JANELA AZUL CLÁSSICA COM FOLHAS DUPLAS QUE ABREM EM 3D */
+    .real-window {
+      width: 100%;
+      max-width: 112px;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: transform 0.22s ease;
+    }
+
+    .real-window:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Frontão / Moldura superior azul */
+    .win-lintel {
+      height: 9px;
+      background: linear-gradient(180deg, var(--shutter-blue-mid), var(--shutter-blue-dark));
+      border-radius: 5px 5px 1px 1px;
+      margin: 0 -5px;
+      box-shadow: 0 2px 4px rgba(15, 30, 54, 0.25);
+    }
+
+    /* Vão interno iluminado da janela */
+    .win-frame {
+      position: relative;
+      height: 96px;
+      background: radial-gradient(circle at 50% 45%, #fffef5 0%, #ffe394 65%, #e8aa42 100%);
+      border: 4px solid var(--shutter-blue-dark);
+      border-top: none;
+      border-bottom: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 22px rgba(255, 210, 95, 0.95), 0 4px 10px rgba(15, 30, 54, 0.18);
+      perspective: 700px;
+    }
+
+    /* Brilho interno quando a janela abre */
+    .win-glow {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.35;
+      transform: scale(0.8);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .real-window.opening .win-glow,
+    .real-window.opened .win-glow {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .win-glow-icon {
+      font-size: 1.55rem;
+      filter: drop-shadow(0 0 8px rgba(255, 220, 120, 0.9));
+    }
+
+    /* FOLHAS DUPLAS AZUIS DA JANELA */
+    .casement-left,
+    .casement-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: linear-gradient(180deg, var(--shutter-blue-mid) 0%, var(--shutter-blue) 100%);
+      border: 2px solid var(--shutter-blue-dark);
+      z-index: 3;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      backface-visibility: visible;
+    }
+
+    .casement-left {
+      left: 0;
+      transform-origin: left center;
+      border-right: 1.5px solid var(--shutter-blue-dark);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.12)),
+        repeating-linear-gradient(180deg, #3a73c2 0px, #3a73c2 8px, #275391 8px, #275391 10px);
+    }
+
+    .casement-right {
+      right: 0;
+      transform-origin: right center;
+      border-left: 1.5px solid var(--shutter-blue-dark);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.12)),
+        repeating-linear-gradient(180deg, #3a73c2 0px, #3a73c2 8px, #275391 8px, #275391 10px);
+    }
+
+    /* Animação de abertura das folhas da janela */
+    .real-window:hover .casement-left {
+      transform: rotateY(-28deg);
+    }
+    .real-window:hover .casement-right {
+      transform: rotateY(28deg);
+    }
+
+    .real-window.opening .casement-left,
+    .real-window.opened .casement-left {
+      transform: rotateY(-125deg);
+    }
+
+    .real-window.opening .casement-right,
+    .real-window.opened .casement-right {
+      transform: rotateY(125deg);
+    }
+
+    /* Plaquinha branca com borda azul e o NÚMERO DO DIA */
+    .day-badge-plate {
+      position: absolute;
+      z-index: 4;
+      background: #ffffff;
+      border: 2.5px solid var(--shutter-blue-dark);
+      border-radius: 10px;
+      padding: 4px 10px;
+      box-shadow: 0 3px 8px rgba(15, 30, 54, 0.32);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .day-badge-plate span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--shutter-blue-dark);
+      line-height: 1;
+      display: block;
+    }
+
+    /* Quando a janela abre, a plaquinha recolhe pro topo */
+    .real-window.opening .day-badge-plate,
+    .real-window.opened .day-badge-plate {
+      transform: translateY(-30px) scale(0.75);
+      opacity: 0.95;
+    }
+
+    /* Parapeito azul / Floreira */
+    .win-sill {
+      height: 10px;
+      background: linear-gradient(180deg, var(--shutter-blue-mid), var(--shutter-blue-dark));
+      border-radius: 2px 2px 6px 6px;
+      margin: 0 -6px;
+      position: relative;
+      box-shadow: 0 3px 6px rgba(15, 30, 54, 0.25);
+    }
+
+    .flower-box {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 5;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+    }
+
+    /* Janelas de PORTAL (Dias 09, 13, 19) - Azul celeste brilhante */
+    .real-window.portal .win-frame {
+      background: radial-gradient(circle at 50% 45%, #8ae6ff 0%, #2b7de9 65%, #123670 100%);
+      box-shadow: inset 0 0 22px rgba(138, 230, 255, 0.95), 0 0 15px rgba(86, 196, 255, 0.55);
+    }
+
+    .real-window.portal .casement-left,
+    .real-window.portal .casement-right {
+      background: linear-gradient(180deg, #1f6feb 0%, #11428a 100%);
+      border-color: #0b2957;
+    }
+
+    .real-window.portal .day-badge-plate {
+      background: #0d2b59;
+      border-color: var(--portal-glow);
+    }
+
+    .real-window.portal .day-badge-plate span {
+      color: #c2f3ff;
+    }
+
+    /* PORTA PRINCIPAL AZUL REAL (Dia 25) */
+    .real-window.main-door .win-lintel {
+      border-radius: 16px 16px 2px 2px;
+      height: 12px;
+    }
+
+    .real-window.main-door .win-frame {
+      height: 112px;
+      background: radial-gradient(circle at 50% 45%, #fff7db 0%, #f7c772 75%, #c2832b 100%);
+      perspective: 800px;
+    }
+
+    .door-leaf {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #255394 0%, #14315c 100%);
+      border: 2px solid #0b1d38;
+      z-index: 3;
+      transform-origin: left center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .door-knob {
+      position: absolute;
+      right: 10px;
+      top: 54%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 6px var(--gold);
+    }
+
+    .real-window.main-door.opening .door-leaf,
+    .real-window.main-door.opened .door-leaf {
+      transform: rotateY(-115deg);
+    }
+
+    .real-window.main-door .day-badge-plate {
+      background: #0f2547;
+      border-color: var(--gold);
+    }
+
+    .real-window.main-door .day-badge-plate span {
+      color: var(--gold);
+    }
+
+    .real-window.locked-door {
+      cursor: not-allowed;
+    }
+
+    .real-window.locked-door:hover {
+      transform: none;
+      animation: doorShake 0.35s ease;
+    }
+
+    @keyframes doorShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+      75% { transform: translateX(-2px); }
+    }
+
+    /* Jardim na base */
+    .ground-garden {
+      width: 96%;
+      background: linear-gradient(180deg, #2d5e40 0%, #1d3f2b 100%);
+      border-radius: 999px;
+      padding: 6px 20px;
+      margin-top: -5px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-size: 1rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      z-index: 3;
+    }
+
+    /* Barra inferior discreta com o botão de resetar as janelas */
+    .house-controls {
+      position: relative;
+      z-index: 3;
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #dbeafe;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: rgba(147, 197, 253, 0.7);
+      transform: translateY(-1px);
+    }
+
+    /* Toast de aviso */
+    .toast-lock {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 30, 54, 0.97);
+      color: #ffe8c2;
+      border: 2px solid var(--gold);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 120;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast-lock.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* MODAL DAS LEMBRANÇAS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 22, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: #ffffff;
+      color: var(--text-dark);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      border: 4px solid var(--shutter-blue-dark);
+      padding: 24px 22px 26px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #e2ecf8;
+      color: var(--shutter-blue-dark);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #cadcf2;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #e2ecf8;
+      color: var(--shutter-blue-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.85rem;
+      color: var(--roof-navy);
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+
+    .modal-media {
+      margin: 10px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-media img,
+    .modal-media video {
+      width: 100%;
+      max-height: 330px;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid #cbd9ec;
+      background: #f4f7fb;
+    }
+
+    .dual-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .dual-photos img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid #cbd9ec;
+    }
+
+    .media-fallback {
+      width: 100%;
+      padding: 22px 14px;
+      border-radius: 14px;
+      background: #eef4fc;
+      border: 2px dashed #93b4de;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .modal-text {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: #1f2e45;
+      background: #f8fafd;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid #d5e2f2;
+      margin-top: 6px;
+    }
+
+    .audio-box {
+      width: 100%;
+      background: #e8f0fa;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .audio-box audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .spotify-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #15803d;
+      text-decoration: none;
+      background: #dcfce7;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .voucher-btn {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #2b5b9e, #16335c);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 51, 92, 0.35);
+      transition: transform 0.2s;
+    }
+
+    .voucher-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .voucher-btn.redeemed {
+      background: linear-gradient(135deg, #2e7d5b, #1f5c41);
+    }
+
+    .portal-btn {
+      display: inline-block;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      transition: transform 0.2s;
+    }
+
+    .portal-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* OVERLAY FULLSCREEN DOS PORTAIS */
+    .portal-overlay {
+      position: fixed;
+      inset: 0;
+      background: #090e21;
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+    }
+
+    .portal-overlay.active {
+      display: flex;
+    }
+
+    .portal-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      flex: 1;
+    }
+
+    .portal-back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 160;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffe8c2;
+      border: 1.5px solid rgba(246, 196, 101, 0.65);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .portal-back-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      transform: scale(1.04);
+    }
+
+    @media (max-width: 680px) {
+      .house-walls {
+        width: 96%;
+        padding: 16px 12px 24px;
+      }
+      .floor-row {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px 10px;
+      }
+      .attic-windows {
+        gap: 10px;
+      }
+      .attic-windows .real-window {
+        max-width: 88px;
+      }
+      .attic-windows .win-frame {
+        height: 76px;
+      }
+      .attic-label {
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+      }
+      .dual-photos {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+
+  <header>
+    <h1>Nossa Casa de Lembranças ❤️</h1>
+    <p>Cada janela guarda uma surpresa da nossa história pensada pra você, meu amor. Abra uma por dia até o Natal.</p>
+    <div class="legend">
+      <span><i class="dot-gold"></i> Janela Surpresa</span>
+      <span><i class="dot-blue"></i> Portal Especial</span>
+      <span><i class="dot-lock"></i> Porta do Natal (Dia 25)</span>
+    </div>
+  </header>
+
+  <main class="house-scene">
+    <!-- CHAMINÉ -->
+    <div class="chimney-wrap">
+      <div class="chimney">
+        <span class="smoke-heart">❤️</span>
+        <span class="smoke-heart">💕</span>
+        <span class="smoke-heart">✨</span>
+      </div>
+    </div>
+
+    <!-- TELHADO TRIANGULAR AZUL-MARINHO + SÓTÃO BRANCO (Dias 08, 09, 10) -->
+    <section class="roof-triangle-box">
+      <svg class="roof-svg" viewBox="0 0 820 250" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#274978"/>
+            <stop offset="100%" stop-color="#12243d"/>
+          </linearGradient>
+          <linearGradient id="gableWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#eef3fa"/>
+          </linearGradient>
+        </defs>
+        <polygon points="410,6 814,242 6,242" fill="url(#roofGrad)" stroke="#0c1829" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="410,34 745,232 75,232" fill="url(#gableWall)" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="24" y="230" width="772" height="16" rx="6" fill="#1d3557"/>
+      </svg>
+
+      <div class="attic-overlay">
+        <div class="attic-label">✨ Sótão ✨</div>
+        <div class="attic-windows" id="grid-attic"></div>
+      </div>
+    </section>
+
+    <!-- CORPO BRANCO DA CASA -->
+    <section class="house-walls">
+      <div class="floor-caption">Segundo Andar</div>
+      <div class="floor-row" id="grid-upper"></div>
+
+      <div class="floor-beam"></div>
+
+      <div class="floor-caption">Primeiro Andar</div>
+      <div class="floor-row" id="grid-middle"></div>
+
+      <div class="floor-beam"></div>
+
+      <div class="floor-caption">Térreo & Porta Principal</div>
+      <div class="floor-row" id="grid-ground"></div>
+    </section>
+
+    <!-- JARDIM -->
+    <div class="ground-garden">
+      <span>🌷</span><span>🌿</span><span>🌼</span><span>🌸</span><span>🌿</span><span>🌷</span>
+    </div>
+
+    <!-- BOTÃO PARA RESETAR AS JANELAS -->
+    <div class="house-controls">
+      <button class="reset-btn" id="resetWindowsBtn">🔄 Fechar todas as janelas</button>
+    </div>
+  </main>
+
+  <!-- AVISO / CONFIRMAÇÃO -->
+  <div class="toast-lock" id="toastLock">🔒 Calma, meu amor! Essa porta só abre no dia 25 de dezembro ❤️</div>
+
+  <!-- MODAL DAS LEMBRANÇAS -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="Fechar">✕</button>
+      <div class="modal-badge" id="modalBadge">Dia 08</div>
+      <h2 class="modal-title" id="modalTitle">Título</h2>
+      <div class="modal-media" id="modalMedia"></div>
+      <p class="modal-text" id="modalText"></p>
+      <div id="modalAction"></div>
+    </div>
+  </div>
+
+  <!-- OVERLAY FULLSCREEN PARA OS PORTAIS -->
+  <div class="portal-overlay" id="portalOverlay">
+    <button class="portal-back-btn" id="portalBackBtn">← Voltar para a Casa</button>
+    <iframe class="portal-iframe" id="portalIframe" allow="autoplay"></iframe>
+  </div>
+
+  <script>
+    // Estrelas no céu
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 70; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 1;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+      starsContainer.appendChild(s);
+    }
+
+    // Dados completos dos dias 08 a 25
+    const daysData = [
+      // SÓTÃO: 08, 09, 10
+      {
+        day: 8,
+        floor: 'attic',
+        icon: '📸',
+        title: 'Nosso Primeiro Passeio na Liberdade',
+        type: 'photo',
+        media: ['foto-08.jpg'],
+        text: 'Nossa primeira foto na Liberdade. Eu estava todo envergonhado em te ver, meio sem jeito, porque nunca tinha visto uma mulher tão linda assim antes na minha frente, meu amor.'
+      },
+      {
+        day: 9,
+        floor: 'attic',
+        icon: '🌅',
+        title: 'Portal 01 • Pôr do Sol no Lago',
+        type: 'portal',
+        portalUrl: 'portal1.html',
+        portalAudio: 'ultimo-romance.mp3',
+        portalLabel: '✨ Entrar no Portal 01',
+        text: 'Um portal especial com dois passarinhos voando lado a lado rumo ao pôr do sol, ao som da nossa música. Clica abaixo pra abrir esse mundo nosso, meu amor.'
+      },
+      {
+        day: 10,
+        floor: 'attic',
+        icon: '☕',
+        title: 'Vale-Café ☕',
+        type: 'voucher',
+        voucherLabel: '☕ Resgatar Meu Vale-Café',
+        text: 'Sei que você ama tomar café, então hoje você ganhou um vale-café por minha conta, aonde você quiser ir. Só escolher o lugar que a gente vai, meu amor.'
+      },
+
+      // SEGUNDO ANDAR: 11, 12, 13, 14, 15
+      {
+        day: 11,
+        floor: 'upper',
+        icon: '💕',
+        title: 'Nossos Apelidos Carinhosos 💕',
+        type: 'dual-photo',
+        media: ['foto-11a.jpg', 'foto-11b.jpg'],
+        text: 'Quando a gente mudou nossos contatos pra apelidos carinhosos, foi maravilhoso finalmente ter virado o seu NQCC, meu amor.'
+      },
+      {
+        day: 12,
+        floor: 'upper',
+        icon: '🎶',
+        title: 'Minha Certeza 🎶',
+        type: 'music',
+        media: ['foto-12.jpg'],
+        audio: 'deusa.mp3',
+        spotifyUrl: 'https://open.spotify.com/search/Deusa%20BK%202ZDinizz',
+        text: 'Na primeira vez que eu ouvi essa música, ela me lembrou você no mesmo instante. Você é a minha certeza, meu amor.'
+      },
+      {
+        day: 13,
+        floor: 'upper',
+        icon: '🎬',
+        title: 'Portal 02 • Nossa Sessão de Cinema',
+        type: 'portal',
+        portalUrl: 'portal2.html',
+        portalLabel: '🍿 Entrar no Portal 02',
+        text: 'Preparei uma sessão de cinema especial só pra nós dois, com direito a vale-filme pra você escolher o que a gente vai assistir juntos, meu amor.'
+      },
+      {
+        day: 14,
+        floor: 'upper',
+        icon: '💌',
+        title: 'A Cartinha Mais Linda 💌',
+        type: 'photo',
+        media: ['foto-14.jpg'],
+        text: 'Esse foi o presente mais lindo que eu já recebi. Eu nunca tinha ficado tão feliz recebendo algo; quando você me deu, eu nunca tinha sentido uma felicidade tão genuína, meu amor.'
+      },
+      {
+        day: 15,
+        floor: 'upper',
+        icon: '🇧🇷',
+        title: 'Jogo do Brasil em Casa 🇧🇷',
+        type: 'photo',
+        media: ['foto-15.jpg'],
+        text: 'Foi nesse dia que eu senti que você realmente já fazia parte da minha família. Eu senti que a gente foi realmente feito para ficar juntos, meu amor.'
+      },
+
+      // PRIMEIRO ANDAR: 16, 17, 18, 19, 20
+      {
+        day: 16,
+        floor: 'middle',
+        icon: '🎵',
+        title: 'Um Sonho Pra Mim 🎶',
+        type: 'music',
+        media: ['foto-16.jpg'],
+        audio: 'velha-infancia.mp3',
+        spotifyUrl: 'https://open.spotify.com/search/Velha%20Infancia%20Tribalistas',
+        text: 'Essa música é a mesma que você colocou no cartão que fez pra mim. Depois que eu li ela ali, ela tem todo um novo significado pra mim, meu amor.'
+      },
+      {
+        day: 17,
+        floor: 'middle',
+        icon: '💍',
+        title: 'O Solitário e o Buquê 💍💐',
+        type: 'photo',
+        media: ['foto-17.jpg'],
+        text: 'Acho que esse foi o dia que eu fiquei mais nervoso kkkkk, mas ao mesmo tempo, de alguma forma, eu sabia que você ia aceitar. Foi mágico pra mim, é um amor verdadeiro, meu amor.'
+      },
+      {
+        day: 18,
+        floor: 'middle',
+        icon: '🚗',
+        title: 'Vale-Passeio Livre 🚗✨',
+        type: 'voucher',
+        voucherLabel: '✨ Resgatar Meu Vale-Passeio',
+        text: 'Hoje você ganhou um vale-passeio pra onde você quiser, quando você quiser e na hora que você quiser. É só escolher o destino que a gente vai, meu amor.'
+      },
+      {
+        day: 19,
+        floor: 'middle',
+        icon: '🌹',
+        title: 'Portal 03 • O Arco de Rosas • Itu',
+        type: 'portal',
+        portalUrl: 'portal3.html',
+        portalLabel: '🌹 Entrar no Portal 03',
+        text: 'Um portal especial do nosso dia no Parque Maeda, em Itu — nós dois frente a frente debaixo do arco de rosas. Clica abaixo pra reviver esse momento, meu amor.'
+      },
+      {
+        day: 20,
+        floor: 'middle',
+        icon: '🎁',
+        title: 'Meu Maior Presente 🎁',
+        type: 'loop-media',
+        videoSrc: 'foto-20.mp4',
+        gifFallback: 'foto-20.gif',
+        text: 'Esse dia eu vou reservar pra mim kkkk, pro meu maior presente que Deus me deu: você. Você mudou minha vida pra melhor completamente. Como você diz, quando você ama uma pessoa você sente sono — e eu sinto muito sono perto de você, meu amor.'
+      },
+
+      // TÉRREO: 21, 22, 23, 24, 25
+      {
+        day: 21,
+        floor: 'ground',
+        icon: '💐',
+        title: 'Todos os Presentes 💐✨',
+        type: 'photo',
+        media: ['foto-21.jpg'],
+        text: 'Todos os presentes que eu já te dei não foram só pra te ganhar, foram uma forma de demonstrar meu amor pra você — o mínimo que eu posso te dar pra te relembrar o quanto você é especial e que você merece o mundo e as estrelas, meu amor.'
+      },
+      {
+        day: 22,
+        floor: 'ground',
+        icon: '🎧',
+        title: 'Nossa Música 🎶',
+        type: 'music',
+        media: ['foto-22.jpg'],
+        audio: 'ultimo-romance.mp3',
+        spotifyUrl: 'https://open.spotify.com/search/Ultimo%20Romance%20Los%20Hermanos',
+        text: 'Essa música virou nossa música. É um sentimento tão grande quando eu ouço ela — só me faz lembrar de você, de como tudo começou, de todos os clichês, de tudo, meu amor.'
+      },
+      {
+        day: 23,
+        floor: 'ground',
+        icon: '🍽️',
+        title: 'Vale-Comida Favorita 🍽️',
+        type: 'voucher',
+        voucherLabel: '🍽️ Resgatar Meu Vale-Comida',
+        text: 'Hoje você ganhou um vale-comida favorita por minha conta. Só escolher o que você estiver com vontade de comer que a gente pede ou sai pra comer juntos, meu amor.'
+      },
+      {
+        day: 24,
+        floor: 'ground',
+        icon: '🎄',
+        title: 'Nosso Primeiro Natal Juntos 🎄❤️',
+        type: 'letter',
+        text: 'Esse é nosso primeiro Natal juntos e eu não podia pedir alguém diferente de você. Esse meu ano foi maravilhoso graças a você — você foi meu primeiro amor de verdade. Eu espero ter melhorado o seu ano assim como você melhorou o meu, e de uma coisa eu tenho certeza: esse será o primeiro de muitos, minha princesa.'
+      },
+      {
+        day: 25,
+        floor: 'ground',
+        icon: '🔒',
+        title: 'Dia 25 • Surpresa de Natal 🔒✨',
+        type: 'locked',
+        text: 'Essa porta especial ainda está guardada a sete chaves para o dia 25 de dezembro... Logo ela se abre pra você, meu amor! ❤️'
+      }
+    ];
+
+    const floorContainers = {
+      attic: document.getElementById('grid-attic'),
+      upper: document.getElementById('grid-upper'),
+      middle: document.getElementById('grid-middle'),
+      ground: document.getElementById('grid-ground')
+    };
+
+    let openedDays = JSON.parse(localStorage.getItem('casaLembrancasAbertas') || '[]');
+    const redeemedVouchers = JSON.parse(localStorage.getItem('casaLembrancasVales') || '[]');
+
+    const toastLock = document.getElementById('toastLock');
+    let toastTimer = null;
+
+    function isDay25Unlocked() {
+      const now = new Date();
+      return now.getMonth() === 11 && now.getDate() >= 25;
+    }
+
+    function showToast(msg) {
+      toastLock.textContent = msg;
+      toastLock.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastLock.classList.remove('show');
+      }, 3000);
+    }
+
+    function renderHouse() {
+      Object.values(floorContainers).forEach(el => el.innerHTML = '');
+      const unlocked25 = isDay25Unlocked();
+
+      daysData.forEach(item => {
+        const win = document.createElement('div');
+        win.className = 'real-window';
+        if (item.type === 'portal') win.classList.add('portal');
+        if (item.day === 25) {
+          win.classList.add('main-door');
+          if (!unlocked25) win.classList.add('locked-door');
+        }
+        if (openedDays.includes(item.day)) win.classList.add('opened');
+
+        const dayStr = String(item.day).padStart(2, '0');
+        const hasFlowers = [8, 10, 12, 14, 17, 21, 24].includes(item.day);
+
+        if (item.day === 25) {
+          win.innerHTML = `
+            <div class="win-lintel"></div>
+            <div class="win-frame">
+              <div class="win-glow"><span class="win-glow-icon">🎄</span></div>
+              <div class="door-leaf">
+                <div class="door-knob"></div>
+              </div>
+              <div class="day-badge-plate"><span>${dayStr}</span></div>
+            </div>
+            <div class="win-sill"></div>
+          `;
+        } else {
+          win.innerHTML = `
+            <div class="win-lintel"></div>
+            <div class="win-frame">
+              <div class="win-glow"><span class="win-glow-icon">${item.icon}</span></div>
+              <div class="casement-left"></div>
+              <div class="casement-right"></div>
+              <div class="day-badge-plate"><span>${dayStr}</span></div>
+            </div>
+            <div class="win-sill">${hasFlowers ? '<span class="flower-box">🌸🌺🌸</span>' : ''}</div>
+          `;
+        }
+
+        win.addEventListener('click', () => {
+          if (item.day === 25 && !isDay25Unlocked()) {
+            showToast('🔒 Calma, meu amor! Essa porta só abre no dia 25 de dezembro ❤️');
+            return;
+          }
+          win.classList.add('opening');
+          setTimeout(() => {
+            openDayModal(item, win);
+          }, 420);
+        });
+
+        floorContainers[item.floor].appendChild(win);
+      });
+    }
+
+    // Botão para fechar/resetar todas as janelas
+    document.getElementById('resetWindowsBtn').addEventListener('click', () => {
+      openedDays = [];
+      localStorage.removeItem('casaLembrancasAbertas');
+      renderHouse();
+      showToast('🪟 Todas as janelas foram fechadas novamente!');
+    });
+
+    // Modal e Portais
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalClose = document.getElementById('modalClose');
+    const modalBadge = document.getElementById('modalBadge');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMedia = document.getElementById('modalMedia');
+    const modalText = document.getElementById('modalText');
+    const modalAction = document.getElementById('modalAction');
+
+    const portalOverlay = document.getElementById('portalOverlay');
+    const portalIframe = document.getElementById('portalIframe');
+    const portalBackBtn = document.getElementById('portalBackBtn');
+    let fallbackPortalAudio = null;
+
+    function stopAllPortalAudio() {
+      if (fallbackPortalAudio) {
+        fallbackPortalAudio.pause();
+        fallbackPortalAudio.currentTime = 0;
+        fallbackPortalAudio = null;
+      }
+      try {
+        const innerWin = portalIframe.contentWindow;
+        if (innerWin && innerWin.document) {
+          innerWin.document.querySelectorAll('audio, video').forEach(el => {
+            el.pause();
+            el.currentTime = 0;
+          });
+        }
+      } catch (e) {}
+      portalIframe.onload = null;
+      portalIframe.src = 'about:blank';
+    }
+
+    function launchPortal(item) {
+      closeModal();
+      stopAllPortalAudio();
+      portalIframe.src = item.portalUrl;
+      portalOverlay.classList.add('active');
+
+      portalIframe.onload = () => {
+        if (!item.portalAudio) return;
+        try {
+          const innerDoc = portalIframe.contentWindow.document;
+          const innerAudios = innerDoc.querySelectorAll('audio');
+          if (innerAudios.length > 0) {
+            innerAudios.forEach(a => {
+              a.muted = false;
+              a.play().catch(() => {});
+            });
+          } else {
+            fallbackPortalAudio = new Audio(item.portalAudio);
+            fallbackPortalAudio.loop = true;
+            fallbackPortalAudio.play().catch(() => {});
+          }
+        } catch (err) {
+          fallbackPortalAudio = new Audio(item.portalAudio);
+          fallbackPortalAudio.loop = true;
+          fallbackPortalAudio.play().catch(() => {});
+        }
+      };
+    }
+
+    portalBackBtn.addEventListener('click', () => {
+      stopAllPortalAudio();
+      portalOverlay.classList.remove('active');
+    });
+
+    function createImageElement(src, altText) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = altText;
+      img.onerror = function () {
+        const fallback = document.createElement('div');
+        fallback.className = 'media-fallback';
+        fallback.innerHTML = `📷 Adicione o arquivo <strong>${src}</strong> na pasta do projeto para exibir a imagem aqui.`;
+        this.replaceWith(fallback);
+      };
+      return img;
+    }
+
+    function openDayModal(item, cardElement) {
+      if (!openedDays.includes(item.day)) {
+        openedDays.push(item.day);
+        localStorage.setItem('casaLembrancasAbertas', JSON.stringify(openedDays));
+      }
+      cardElement.classList.add('opened');
+
+      const dayStr = String(item.day).padStart(2, '0');
+      modalBadge.textContent = item.type === 'portal' ? `Dia ${dayStr} • Portal Interativo` : `Dia ${dayStr} de Dezembro`;
+      modalTitle.textContent = item.title;
+      modalText.textContent = item.text;
+      modalMedia.innerHTML = '';
+      modalAction.innerHTML = '';
+
+      if (item.type === 'photo') {
+        modalMedia.appendChild(createImageElement(item.media[0], item.title));
+      } else if (item.type === 'dual-photo') {
+        const dual = document.createElement('div');
+        dual.className = 'dual-photos';
+        item.media.forEach(src => dual.appendChild(createImageElement(src, item.title)));
+        modalMedia.appendChild(dual);
+      } else if (item.type === 'music') {
+        modalMedia.appendChild(createImageElement(item.media[0], item.title));
+        const audioBox = document.createElement('div');
+        audioBox.className = 'audio-box';
+        audioBox.innerHTML = `
+          <audio controls autoplay preload="none">
+            <source src="${item.audio}" type="audio/mpeg">
+          </audio>
+          <a class="spotify-link" href="${item.spotifyUrl}" target="_blank" rel="noopener noreferrer">
+            🎵 Ouvir no Spotify
+          </a>
+        `;
+        modalMedia.appendChild(audioBox);
+      } else if (item.type === 'loop-media') {
+        const video = document.createElement('video');
+        video.src = item.videoSrc;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.onerror = function () {
+          const gifImg = createImageElement(item.gifFallback, item.title);
+          this.replaceWith(gifImg);
+        };
+        modalMedia.appendChild(video);
+      } else if (item.type === 'voucher') {
+        const btn = document.createElement('button');
+        btn.className = 'voucher-btn';
+        const isRedeemed = redeemedVouchers.includes(item.day);
+        if (isRedeemed) {
+          btn.classList.add('redeemed');
+          btn.textContent = '✅ Vale Resgatado! Só avisar o meu amor ❤️';
+        } else {
+          btn.textContent = item.voucherLabel;
+        }
+        btn.addEventListener('click', () => {
+          if (!redeemedVouchers.includes(item.day)) {
+            redeemedVouchers.push(item.day);
+            localStorage.setItem('casaLembrancasVales', JSON.stringify(redeemedVouchers));
+          }
+          btn.classList.add('redeemed');
+          btn.textContent = '✅ Vale Resgatado! Só avisar o meu amor ❤️';
+        });
+        modalAction.appendChild(btn);
+      } else if (item.type === 'portal') {
+        const btn = document.createElement('button');
+        btn.className = 'portal-btn';
+        btn.textContent = item.portalLabel;
+        btn.addEventListener('click', () => launchPortal(item));
+        modalAction.appendChild(btn);
+      }
+
+      modalBackdrop.classList.add('active');
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('active');
+      modalMedia.querySelectorAll('audio, video').forEach(el => {
+        el.pause();
+        el.currentTime = 0;
+      });
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        if (portalOverlay.classList.contains('active')) {
+          stopAllPortalAudio();
+          portalOverlay.classList.remove('active');
+        }
+      }
+    });
+
+    renderHouse();
+  </script>
+</body>
+</html>

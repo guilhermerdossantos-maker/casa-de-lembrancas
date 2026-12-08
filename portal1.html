@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal 1 • Se Você é um Pássaro, Eu Sou um Pássaro</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Lora & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1f172a;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .font-serif-body {
+      font-family: 'Lora', serif;
+    }
+
+    #sunset-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .glass-pill {
+      background: rgba(28, 19, 36, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 226, 173, 0.32);
+      box-shadow: 0 8px 24px rgba(15, 10, 22, 0.28);
+      transition: all 0.25s ease;
+    }
+
+    .glass-pill:hover {
+      background: rgba(42, 27, 52, 0.62);
+      border-color: rgba(255, 226, 173, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .glass-pill:active {
+      transform: scale(0.97);
+    }
+
+    /* Transição suave para esconder/mostrar a interface */
+    .ui-layer {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .ui-hidden .ui-fade {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(253, 224, 71, 0); }
+    }
+
+    .music-playing {
+      animation: pulseHalo 2.2s infinite;
+      border-color: rgba(253, 224, 71, 0.75) !important;
+      background: rgba(65, 38, 62, 0.68) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas Principal em Tela Cheia -->
+  <canvas id="sunset-canvas"></canvas>
+
+  <!-- Áudio local opcional (toca se ultimo-romance.mp3 estiver na mesma pasta; caso contrário, usa o sintetizador) -->
+  <audio id="bg-audio" src="ultimo-romance.mp3" loop preload="auto"></audio>
+
+  <!-- Camada de Interface Flutuante -->
+  <div id="ui-container" class="ui-layer fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-4 sm:p-6">
+
+    <!-- Barra Superior -->
+    <header class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Botão Voltar para a Casa -->
+      <a href="index.html"
+         class="ui-fade pointer-events-auto glass-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-50">
+        <span>←</span>
+        <span>Voltar para a Casa</span>
+      </a>
+
+      <!-- Controles à Direita: Música + Modo Tela Limpa -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="music-btn" type="button"
+          class="ui-fade glass-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-100 cursor-pointer">
+          <span id="music-icon">🎵</span>
+          <span id="music-text">Tocar "Último Romance"</span>
+        </button>
+
+        <button id="toggle-ui-btn" type="button" title="Alternar interface" aria-label="Alternar interface"
+          class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-amber-100 text-sm cursor-pointer">
+          <span id="eye-icon">👁️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Título Poético Centralizado no Topo/Meio -->
+    <div class="ui-fade text-center max-w-xl mx-auto px-3 -mt-6 sm:-mt-10">
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-950/35 border border-amber-200/30 text-amber-100 text-[10px] sm:text-xs uppercase tracking-[0.22em] backdrop-blur-sm mb-2">
+        Dia 09 • Portal 01
+      </span>
+      <h1 class="font-serif-title text-2xl sm:text-4xl md:text-5xl font-bold text-white leading-tight drop-shadow-[0_3px_16px_rgba(32,14,38,0.65)]">
+        “Se você é um pássaro,<br class="sm:hidden" /> eu sou um pássaro”
+      </h1>
+      <p class="font-serif-body italic text-amber-100/95 text-xs sm:text-base mt-2 drop-shadow-[0_2px_10px_rgba(32,14,38,0.65)]">
+        Para amor — lado a lado no mesmo céu, rumo ao nosso pôr do sol
+      </p>
+    </div>
+
+    <!-- Dica Interativa Discreta no Rodapé -->
+    <footer class="ui-fade text-center pb-1 sm:pb-2">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-amber-100/95 text-xs sm:text-sm font-serif-body italic">
+        <span>✨</span>
+        <span>Toque ou deslize pelo céu para guiar nosso voo e revelar versos</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PORTAL 1: PÁSSAROS VOANDO AO PÔR DO SOL ("ÚLTIMO ROMANCE" & DIÁRIO DE UMA PAIXÃO)
+     * =========================================================================
+     */
+
+    const canvas = document.getElementById('sunset-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Versos e frases românticas inspiradas em "Último Romance" e na nossa história
+    const VERSOS = [
+      "“Se você é um pássaro, eu sou um pássaro”",
+      "“Deixe só 100 motivos guardados no coração”",
+      "“Nosso último romance, nosso recomeço”",
+      "“Voo livre lado a lado, no mesmo céu”",
+      "“De Guarulhos a Bonito, sempre juntos”",
+      "“Você é o meu porto seguro ao entardecer”",
+      "“Cada batida de asa me leva até você”",
+      "“O melhor tipo de amor desperta a alma”",
+      "“Sob o mesmo sol dourado, de mãos dadas”",
+      "“Meu lugar favorito é onde você estiver, amor”"
+    ];
+    let versoIndex = 0;
+
+    // Estado dos dois pássaros voando lado a lado
+    const flock = {
+      x: 0,
+      y: 0,
+      targetX: 0,
+      targetY: 0,
+      vx: 0,
+      vy: 0,
+      wingPhase: 0,
+      bankAngle: 0,
+      autoDriftTime: 0,
+      userControlling: false,
+      lastUserInput: 0
+    };
+
+    // Partículas e elementos visuais
+    let trailParticles = [];
+    let ambientSparks = [];
+    let floatingQuotes = [];
+    let waterRipples = [];
+    let shoreLilies = [];
+    let shoreReeds = [];
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (flock.x === 0 && flock.y === 0) {
+        flock.x = width * 0.34;
+        flock.y = height * 0.42;
+        flock.targetX = width * 0.56;
+        flock.targetY = height * 0.38;
+      }
+
+      initSceneryElements();
+    }
+
+    function initSceneryElements() {
+      const horizonY = height * 0.64;
+
+      // Faíscas e pétalas douradas flutuando suavemente
+      ambientSparks = Array.from({ length: 34 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        vx: (Math.random() - 0.35) * 0.35,
+        vy: -Math.random() * 0.3 - 0.1,
+        alpha: Math.random() * 0.65 + 0.2,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // Ondulações brilhantes no lago
+      waterRipples = Array.from({ length: 28 }, (_, i) => ({
+        y: horizonY + 8 + (i / 28) * (height - horizonY - 12),
+        widthFactor: 0.14 + (i / 28) * 0.45,
+        speed: 0.6 + Math.random() * 0.8,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // Junco/vegetação balançando nas margens inferiores
+      shoreReeds = Array.from({ length: 26 }, (_, i) => {
+        const isLeft = i < 13;
+        const spread = isLeft ? (i / 13) * (width * 0.26) : width - ((i - 13) / 13) * (width * 0.26);
+        return {
+          x: spread + (Math.random() - 0.5) * 18,
+          h: 45 + Math.random() * 65,
+          swayOffset: Math.random() * Math.PI * 2,
+          thickness: 2 + Math.random() * 1.8
+        };
+      });
+
+      // Lírios brancos e rosados na margem do lago
+      shoreLilies = [
+        { x: width * 0.09, y: height * 0.91, scale: 0.95, phase: 0.2 },
+        { x: width * 0.18, y: height * 0.94, scale: 0.8, phase: 1.4 },
+        { x: width * 0.82, y: height * 0.93, scale: 0.85, phase: 2.3 },
+        { x: width * 0.91, y: height * 0.90, scale: 1.0, phase: 3.1 }
+      ];
+    }
+
+    // =========================================================================
+    // INTERAÇÃO DE TOQUE / ARRASTE NO CÉU E LAGO
+    // =========================================================================
+    let lastQuoteSpawnTime = 0;
+
+    function handlePointerMove(clientX, clientY, spawnQuote = false) {
+      flock.targetX = Math.max(40, Math.min(width - 40, clientX));
+      flock.targetY = Math.max(60, Math.min(height * 0.78, clientY));
+      flock.userControlling = true;
+      flock.lastUserInput = performance.now();
+
+      // Solta partículas douradas no ponto tocado
+      for (let i = 0; i < 6; i++) {
+        trailParticles.push({
+          x: clientX + (Math.random() - 0.5) * 14,
+          y: clientY + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4 - 0.4,
+          size: Math.random() * 3 + 1.5,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.015,
+          isHeart: i === 0
+        });
+      }
+
+      const now = performance.now();
+      if (spawnQuote && now - lastQuoteSpawnTime > 850) {
+        lastQuoteSpawnTime = now;
+        spawnFloatingVerse(clientX, clientY);
+      }
+    }
+
+    function spawnFloatingVerse(x, y) {
+      const text = VERSOS[versoIndex % VERSOS.length];
+      versoIndex++;
+
+      const safeX = Math.max(135, Math.min(width - 135, x));
+      const safeY = Math.max(120, Math.min(height - 110, y - 24));
+
+      floatingQuotes.push({
+        text,
+        x: safeX,
+        y: safeY,
+        vy: -0.45,
+        life: 1,
+        decay: 0.0055
+      });
+    }
+
+    let isPointerDown = false;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      handlePointerMove(e.clientX, e.clientY, true);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isPointerDown) {
+        handlePointerMove(e.clientX, e.clientY, true);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isPointerDown = false;
+    });
+
+    // =========================================================================
+    // DESENHO DO CENÁRIO: CÉU DE PÔR DO SOL, SOL RADIANTE, LAGO E LÍRIOS
+    // =========================================================================
+    function drawSkyAndSun(time) {
+      const horizonY = height * 0.64;
+      const sunX = width * 0.62;
+      const sunY = horizonY - Math.min(height * 0.06, 42);
+      const sunRadius = Math.min(width, height) * 0.11;
+
+      // Gradiente do Céu (crepuscular violeta -> rosa quente -> dourado âmbar)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#231942');
+      skyGrad.addColorStop(0.32, '#5e376d');
+      skyGrad.addColorStop(0.65, '#c86d71');
+      skyGrad.addColorStop(0.88, '#f3a26d');
+      skyGrad.addColorStop(1, '#ffe09e');
+
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, horizonY + 2);
+
+      // Halo atmosférico amplo do Sol
+      const outerHalo = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.3, sunX, sunY, sunRadius * 4.5);
+      outerHalo.addColorStop(0, 'rgba(255, 248, 214, 0.72)');
+      outerHalo.addColorStop(0.28, 'rgba(255, 209, 128, 0.35)');
+      outerHalo.addColorStop(0.65, 'rgba(244, 134, 108, 0.12)');
+      outerHalo.addColorStop(1, 'rgba(244, 134, 108, 0)');
+      ctx.fillStyle = outerHalo;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius * 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Disco Solar
+      const sunCore = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, sunRadius);
+      sunCore.addColorStop(0, '#fffef2');
+      sunCore.addColorStop(0.7, '#ffea9f');
+      sunCore.addColorStop(1, 'rgba(255, 198, 112, 0.85)');
+      ctx.fillStyle = sunCore;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nuvens suaves iluminadas pelo pôr do sol
+      drawSoftClouds(time, horizonY);
+
+      // Montanhas distantes suaves no horizonte
+      ctx.fillStyle = 'rgba(68, 41, 74, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.quadraticCurveTo(width * 0.18, horizonY - 26, width * 0.38, horizonY);
+      ctx.quadraticCurveTo(width * 0.55, horizonY - 14, width * 0.76, horizonY);
+      ctx.quadraticCurveTo(width * 0.9, horizonY - 22, width, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawSoftClouds(time, horizonY) {
+      const clouds = [
+        { bx: 0.2, by: 0.22, rx: 110, ry: 18, speed: 0.008 },
+        { bx: 0.78, by: 0.18, rx: 130, ry: 20, speed: -0.006 },
+        { bx: 0.45, by: 0.31, rx: 95, ry: 14, speed: 0.005 }
+      ];
+
+      clouds.forEach((c) => {
+        const cx = ((c.bx * width + time * c.speed * 40) % (width + 260)) - 130;
+        const cy = horizonY * (c.by / 0.64);
+        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, c.rx);
+        grad.addColorStop(0, 'rgba(255, 224, 178, 0.24)');
+        grad.addColorStop(0.6, 'rgba(232, 138, 138, 0.12)');
+        grad.addColorStop(1, 'rgba(232, 138, 138, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, c.rx, c.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawLakeAndReflections(time) {
+      const horizonY = height * 0.64;
+      const sunX = width * 0.62;
+
+      // Gradiente do Lago
+      const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+      lakeGrad.addColorStop(0, '#f3a871');
+      lakeGrad.addColorStop(0.22, '#b86274');
+      lakeGrad.addColorStop(0.58, '#4a2e59');
+      lakeGrad.addColorStop(1, '#1d1530');
+
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, horizonY, width, height - horizonY);
+
+      // Linha brilhante do horizonte
+      ctx.strokeStyle = 'rgba(255, 240, 195, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(width, horizonY);
+      ctx.stroke();
+
+      // Caminho de reflexo dourado do sol na água
+      waterRipples.forEach((r) => {
+        const wave = Math.sin(time * 0.0022 * r.speed + r.phase);
+        const halfW = width * r.widthFactor * (0.75 + 0.25 * wave);
+        const centerX = sunX + wave * 14;
+
+        const reflGrad = ctx.createLinearGradient(centerX - halfW, r.y, centerX + halfW, r.y);
+        reflGrad.addColorStop(0, 'rgba(255, 226, 150, 0)');
+        reflGrad.addColorStop(0.5, 'rgba(255, 236, 179, 0.34)');
+        reflGrad.addColorStop(1, 'rgba(255, 226, 150, 0)');
+
+        ctx.fillStyle = reflGrad;
+        ctx.fillRect(centerX - halfW, r.y, halfW * 2, 2.4);
+      });
+    }
+
+    function drawShoreFlora(time) {
+      // Juncos balançando nas margens
+      shoreReeds.forEach((reed) => {
+        const sway = Math.sin(time * 0.0018 + reed.swayOffset) * 9;
+        ctx.strokeStyle = 'rgba(24, 15, 36, 0.85)';
+        ctx.lineWidth = reed.thickness;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(reed.x, height + 4);
+        ctx.quadraticCurveTo(reed.x + sway * 0.4, height - reed.h * 0.55, reed.x + sway, height - reed.h);
+        ctx.stroke();
+      });
+
+      // Lírios na água
+      shoreLilies.forEach((lily) => {
+        const bob = Math.sin(time * 0.002 + lily.phase) * 2.5;
+        ctx.save();
+        ctx.translate(lily.x, lily.y + bob);
+        ctx.scale(lily.scale, lily.scale);
+
+        // Vitória-régia / folha verde escura
+        ctx.fillStyle = 'rgba(24, 46, 44, 0.88)';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pétalas do lírio
+        for (let p = -2; p <= 2; p++) {
+          ctx.save();
+          ctx.rotate(p * 0.26);
+          ctx.fillStyle = p === 0 ? '#fffdf9' : '#fce7f3';
+          ctx.beginPath();
+          ctx.ellipse(0, -6, 4.5, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Miolo dourado
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(0, -4, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO E DESENHO DOS DOIS PÁSSAROS LADO A LADO
+    // =========================================================================
+    function updateFlock(time) {
+      // Se o usuário não tocou recentemente, os pássaros fazem um voo suave em direção ao pôr do sol
+      if (performance.now() - flock.lastUserInput > 3200) {
+        flock.userControlling = false;
+      }
+
+      if (!flock.userControlling) {
+        flock.autoDriftTime += 0.012;
+        const sunX = width * 0.62;
+        const sunY = height * 0.42;
+        flock.targetX = sunX + Math.sin(flock.autoDriftTime * 0.7) * (width * 0.16);
+        flock.targetY = sunY + Math.cos(flock.autoDriftTime * 1.1) * (height * 0.07);
+      }
+
+      const dx = flock.targetX - flock.x;
+      const dy = flock.targetY - flock.y;
+
+      // Suavização orgânica do movimento
+      flock.vx += dx * 0.0028;
+      flock.vy += dy * 0.0028;
+      flock.vx *= 0.91;
+      flock.vy *= 0.91;
+
+      flock.x += flock.vx;
+      flock.y += flock.vy;
+
+      // Inclinação suave conforme a curva do voo
+      const targetBank = Math.max(-0.32, Math.min(0.32, flock.vx * 0.045 + flock.vy * 0.02));
+      flock.bankAngle += (targetBank - flock.bankAngle) * 0.08;
+
+      // Batimento de asas acelera levemente quando estão voando mais rápido
+      const speed = Math.hypot(flock.vx, flock.vy);
+      flock.wingPhase += 0.095 + Math.min(speed * 0.015, 0.08);
+
+      // Rastro luminoso contínuo atrás dos dois pássaros
+      if (Math.random() < 0.65) {
+        trailParticles.push({
+          x: flock.x + (Math.random() - 0.5) * 28,
+          y: flock.y + (Math.random() - 0.5) * 14,
+          vx: -flock.vx * 0.15 + (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4 - 0.15,
+          size: Math.random() * 2.4 + 1,
+          life: 1,
+          decay: 0.018,
+          isHeart: false
+        });
+      }
+    }
+
+    function drawSingleBird(x, y, scale, wingAngle, tintColor, highlightColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Brilho suave ao redor do pássaro
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+      glow.addColorStop(0, highlightColor);
+      glow.addColorStop(1, 'rgba(255, 224, 150, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Asa de trás
+      const backWingY = Math.sin(wingAngle - 0.25) * 15;
+      ctx.fillStyle = tintColor;
+      ctx.beginPath();
+      ctx.moveTo(-4, -1);
+      ctx.quadraticCurveTo(-12, -16 + backWingY, -24, -8 + backWingY * 1.15);
+      ctx.quadraticCurveTo(-12, -4 + backWingY * 0.4, 2, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Corpo elegante
+      ctx.fillStyle = tintColor;
+      ctx.beginPath();
+      ctx.moveTo(-14, 2);
+      ctx.quadraticCurveTo(-2, -4, 12, -1);
+      ctx.quadraticCurveTo(16, 1, 11, 3);
+      ctx.quadraticCurveTo(-2, 5, -14, 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Asa da frente (principal)
+      const frontWingY = Math.sin(wingAngle) * 17;
+      ctx.beginPath();
+      ctx.moveTo(-2, 0);
+      ctx.quadraticCurveTo(-8, -19 + frontWingY, -21, -11 + frontWingY * 1.2);
+      ctx.quadraticCurveTo(-9, -3 + frontWingY * 0.4, 4, 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawTwoBirds(time) {
+      ctx.save();
+      ctx.translate(flock.x, flock.y);
+      ctx.rotate(flock.bankAngle);
+
+      // Pássaro 1 (ligeiramente acima e à frente)
+      const bob1 = Math.sin(time * 0.004) * 3.5;
+      drawSingleBird(
+        14,
+        -10 + bob1,
+        1.05,
+        flock.wingPhase,
+        '#24142c',
+        'rgba(255, 236, 179, 0.35)'
+      );
+
+      // Pássaro 2 (voando coladinho lado a lado, leve diferença de fase nas asas para parecer natural)
+      const bob2 = Math.sin(time * 0.004 + 0.7) * 3.5;
+      drawSingleBird(
+        -12,
+        9 + bob2,
+        0.96,
+        flock.wingPhase - 0.55,
+        '#351c3d',
+        'rgba(254, 205, 211, 0.35)'
+      );
+
+      // Reflexo sutil dos dois pássaros na água do lago
+      const horizonY = height * 0.64;
+      const distAboveHorizon = horizonY - flock.y;
+      if (distAboveHorizon > 0 && distAboveHorizon < height * 0.45) {
+        const reflY = distAboveHorizon * 1.65;
+        ctx.save();
+        ctx.translate(0, reflY);
+        ctx.scale(1, -0.45);
+        ctx.globalAlpha = Math.max(0.06, 0.24 - (distAboveHorizon / height) * 0.35);
+        drawSingleBird(14, -10, 1.0, flock.wingPhase, '#24142c', 'rgba(255,255,255,0)');
+        drawSingleBird(-12, 9, 0.92, flock.wingPhase - 0.55, '#351c3d', 'rgba(255,255,255,0)');
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // PARTÍCULAS DE RASTRO E VERSOS FLUTUANTES
+    // =========================================================================
+    function updateAndDrawParticles(time) {
+      // Faíscas ambientes
+      ambientSparks.forEach((s) => {
+        s.x += s.vx + Math.sin(time * 0.001 + s.phase) * 0.18;
+        s.y += s.vy;
+        if (s.y < -10) {
+          s.y = height + 10;
+          s.x = Math.random() * width;
+        }
+        if (s.x < -10) s.x = width + 10;
+        if (s.x > width + 10) s.x = -10;
+
+        const twinkle = (Math.sin(time * 0.003 + s.phase) + 1) * 0.5;
+        ctx.fillStyle = `rgba(255, 236, 179, ${s.alpha * (0.4 + twinkle * 0.6)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Rastro do voo e do toque
+      for (let i = trailParticles.length - 1; i >= 0; i--) {
+        const p = trailParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          trailParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        if (p.isHeart) {
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = '14px sans-serif';
+          ctx.fillText('♥', p.x - 5, p.y + 5);
+        } else {
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Versos flutuantes ao tocar na tela
+      for (let i = floatingQuotes.length - 1; i >= 0; i--) {
+        const q = floatingQuotes[i];
+        q.y += q.vy;
+        q.life -= q.decay;
+
+        if (q.life <= 0) {
+          floatingQuotes.splice(i, 1);
+          continue;
+        }
+
+        const alpha = q.life > 0.8 ? (1 - q.life) * 5 : Math.min(1, q.life * 1.5);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.font = 'italic 500 15px "Lora", serif';
+        ctx.textAlign = 'center';
+
+        // Sombra suave para leitura perfeita sobre o céu ou lago
+        ctx.shadowColor = 'rgba(20, 10, 28, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillText(q.text, q.x, q.y);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // LOOP PRINCIPAL DE ANIMAÇÃO
+    // =========================================================================
+    function animate(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      drawSkyAndSun(time);
+      drawLakeAndReflections(time);
+      updateFlock(time);
+      drawTwoBirds(time);
+      drawShoreFlora(time);
+      updateAndDrawParticles(time);
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // CONTROLE DE ÁUDIO ("ÚLTIMO ROMANCE" MP3 + FALLBACK INSTRUMENTAL SUAVE)
+    // =========================================================================
+    const bgAudio = document.getElementById('bg-audio');
+    const musicBtn = document.getElementById('music-btn');
+    const musicIcon = document.getElementById('music-icon');
+    const musicText = document.getElementById('music-text');
+
+    let isPlaying = false;
+    let usingSynthFallback = false;
+    let audioCtx = null;
+    let synthTimer = null;
+
+    // Melodia instrumental em valsa romântica inspirada no clima de "Último Romance"
+    const romanceNotes = [
+      { f: 329.63, d: 0.55 }, // E4
+      { f: 392.00, d: 0.55 }, // G4
+      { f: 493.88, d: 1.10 }, // B4
+      { f: 440.00, d: 0.55 }, // A4
+      { f: 392.00, d: 0.55 }, // G4
+      { f: 369.99, d: 1.10 }, // F#4
+      { f: 329.63, d: 0.55 }, // E4
+      { f: 293.66, d: 0.55 }, // D4
+      { f: 329.63, d: 1.10 }, // E4
+      { f: 392.00, d: 0.55 }, // G4
+      { f: 369.99, d: 0.55 }, // F#4
+      { f: 246.94, d: 1.25 }  // B3
+    ];
+
+    function playAcousticNote(freq, duration) {
+      if (!audioCtx || !isPlaying || !usingSynthFallback) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const overtoneGain = audioCtx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+      overtoneGain.gain.setValueAtTime(0.015, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.55);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + duration + 0.6);
+      overtone.stop(now + duration + 0.6);
+    }
+
+    function startSynthFallback() {
+      usingSynthFallback = true;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      let step = 0;
+      function nextNote() {
+        if (!isPlaying || !usingSynthFallback) return;
+        const note = romanceNotes[step % romanceNotes.length];
+        playAcousticNote(note.f, note.d);
+        step++;
+        synthTimer = setTimeout(nextNote, note.d * 1000);
+      }
+      nextNote();
+    }
+
+    function stopAllMusic() {
+      isPlaying = false;
+      usingSynthFallback = false;
+      if (synthTimer) clearTimeout(synthTimer);
+      try {
+        bgAudio.pause();
+      } catch (e) {}
+
+      musicBtn.classList.remove('music-playing');
+      musicIcon.textContent = '🎵';
+      musicText.textContent = 'Tocar "Último Romance"';
+    }
+
+    function startMusic() {
+      isPlaying = true;
+      musicBtn.classList.add('music-playing');
+      musicIcon.textContent = '⏸️';
+      musicText.textContent = 'Pausar Música';
+
+      // Tenta tocar ultimo-romance.mp3; se não existir no repositório ainda, ativa a melodia instrumental
+      const playPromise = bgAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          if (isPlaying) startSynthFallback();
+        });
+      } else {
+        startSynthFallback();
+      }
+    }
+
+    bgAudio.addEventListener('error', () => {
+      if (isPlaying && !usingSynthFallback) {
+        startSynthFallback();
+      }
+    });
+
+    musicBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopAllMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    // Alternar visibilidade da UI para contemplar apenas a cena
+    const uiContainer = document.getElementById('ui-container');
+    const toggleUiBtn = document.getElementById('toggle-ui-btn');
+    const eyeIcon = document.getElementById('eye-icon');
+    let isUiHidden = false;
+
+    toggleUiBtn.addEventListener('click', () => {
+      isUiHidden = !isUiHidden;
+      uiContainer.classList.toggle('ui-hidden', isUiHidden);
+      eyeIcon.textContent = isUiHidden ? '🙈' : '👁️';
+    });
+
+    // Inicialização
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(animate);
+
+    // Exibe o primeiro verso automaticamente após 1.2s para convidar à interação
+    setTimeout(() => {
+      spawnFloatingVerse(width * 0.5, height * 0.34);
+    }, 1200);
+  </script>
+</body>
+</html>
